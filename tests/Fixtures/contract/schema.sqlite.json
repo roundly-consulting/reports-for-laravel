@@ -1,0 +1,201 @@
+{
+    "reports": {
+        "columns": [
+            {
+                "name": "id",
+                "type": "integer",
+                "nullable": false,
+                "default": null,
+                "auto_increment": true
+            },
+            {
+                "name": "reporter_type",
+                "type": "varchar",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "reporter_id",
+                "type": "integer",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "reported_type",
+                "type": "varchar",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "reported_id",
+                "type": "integer",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "resolved_by_type",
+                "type": "varchar",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "resolved_by_id",
+                "type": "integer",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "status",
+                "type": "varchar",
+                "nullable": false,
+                "default": "'pending'",
+                "auto_increment": false
+            },
+            {
+                "name": "reason",
+                "type": "varchar",
+                "nullable": false,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "description",
+                "type": "text",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "resolution_note",
+                "type": "text",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "guest_identifier",
+                "type": "varchar",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "resolved_at",
+                "type": "datetime",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "created_at",
+                "type": "datetime",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "updated_at",
+                "type": "datetime",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "deleted_at",
+                "type": "datetime",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            }
+        ],
+        "indexes": [
+            {
+                "name": "primary",
+                "columns": [
+                    "id"
+                ],
+                "unique": true,
+                "primary": true
+            },
+            {
+                "name": "reports_dedupe_index",
+                "columns": [
+                    "reported_type",
+                    "reported_id",
+                    "reporter_type",
+                    "reporter_id"
+                ],
+                "unique": false,
+                "primary": false
+            },
+            {
+                "name": "reports_guest_identifier_index",
+                "columns": [
+                    "guest_identifier"
+                ],
+                "unique": false,
+                "primary": false
+            },
+            {
+                "name": "reports_reason_index",
+                "columns": [
+                    "reason"
+                ],
+                "unique": false,
+                "primary": false
+            },
+            {
+                "name": "reports_reported_type_reported_id_index",
+                "columns": [
+                    "reported_type",
+                    "reported_id"
+                ],
+                "unique": false,
+                "primary": false
+            },
+            {
+                "name": "reports_reported_type_reported_id_status_index",
+                "columns": [
+                    "reported_type",
+                    "reported_id",
+                    "status"
+                ],
+                "unique": false,
+                "primary": false
+            },
+            {
+                "name": "reports_reporter_type_reporter_id_index",
+                "columns": [
+                    "reporter_type",
+                    "reporter_id"
+                ],
+                "unique": false,
+                "primary": false
+            },
+            {
+                "name": "reports_resolved_by_type_resolved_by_id_index",
+                "columns": [
+                    "resolved_by_type",
+                    "resolved_by_id"
+                ],
+                "unique": false,
+                "primary": false
+            },
+            {
+                "name": "reports_status_index",
+                "columns": [
+                    "status"
+                ],
+                "unique": false,
+                "primary": false
+            }
+        ],
+        "foreign_keys": []
+    }
+}

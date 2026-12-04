@@ -1,0 +1,314 @@
+{
+    "statuses": {
+        "pending": {
+            "label": "Pending",
+            "terminal": false,
+            "transitions": [
+                "in_review",
+                "resolved",
+                "rejected"
+            ]
+        },
+        "in_review": {
+            "label": "In Review",
+            "terminal": false,
+            "transitions": [
+                "resolved",
+                "rejected",
+                "pending"
+            ]
+        },
+        "resolved": {
+            "label": "Resolved",
+            "terminal": true,
+            "transitions": [
+                "closed",
+                "pending"
+            ]
+        },
+        "rejected": {
+            "label": "Rejected",
+            "terminal": true,
+            "transitions": [
+                "pending"
+            ]
+        },
+        "closed": {
+            "label": "Closed",
+            "terminal": true,
+            "transitions": [
+                "pending"
+            ]
+        }
+    },
+    "open_statuses": [
+        "pending",
+        "in_review"
+    ],
+    "reasons": [
+        {
+            "slug": "spam",
+            "label": "Spam"
+        },
+        {
+            "slug": "abuse",
+            "label": "Abuse"
+        },
+        {
+            "slug": "harassment",
+            "label": "Harassment"
+        },
+        {
+            "slug": "inappropriate",
+            "label": "Inappropriate"
+        },
+        {
+            "slug": "misinformation",
+            "label": "Misinformation"
+        },
+        {
+            "slug": "other",
+            "label": "Other"
+        }
+    ],
+    "default_reason": "other",
+    "custom_reason_label": "custom-slug",
+    "moderation": {
+        "subject": {
+            "type": "report",
+            "id": 4
+        },
+        "rule": "quorum",
+        "quorum": 2,
+        "required_approvers": 3,
+        "status": "approved"
+    },
+    "rows": [
+        {
+            "id": 1,
+            "reporter": {
+                "type": "UserTestModel",
+                "id": 1
+            },
+            "reported": {
+                "type": "PostTestModel",
+                "id": 1
+            },
+            "resolved_by": {
+                "type": "UserTestModel",
+                "id": 3
+            },
+            "status": "closed",
+            "reason": "spam",
+            "description": "Spam links.",
+            "resolution_note": "Removed.",
+            "guest_identifier": null,
+            "resolved": true,
+            "trashed": true
+        },
+        {
+            "id": 2,
+            "reporter": null,
+            "reported": {
+                "type": "PostTestModel",
+                "id": 1
+            },
+            "resolved_by": null,
+            "status": "pending",
+            "reason": "abuse",
+            "description": null,
+            "resolution_note": null,
+            "guest_identifier": "guest-hash",
+            "resolved": false,
+            "trashed": false
+        },
+        {
+            "id": 3,
+            "reporter": {
+                "type": "UserTestModel",
+                "id": 2
+            },
+            "reported": {
+                "type": "PostTestModel",
+                "id": 2
+            },
+            "resolved_by": null,
+            "status": "pending",
+            "reason": "other",
+            "description": "Off topic.",
+            "resolution_note": null,
+            "guest_identifier": null,
+            "resolved": false,
+            "trashed": false
+        },
+        {
+            "id": 4,
+            "reporter": {
+                "type": "UserTestModel",
+                "id": 4
+            },
+            "reported": {
+                "type": "PostTestModel",
+                "id": 2
+            },
+            "resolved_by": {
+                "type": "UserTestModel",
+                "id": 2
+            },
+            "status": "resolved",
+            "reason": "harassment",
+            "description": null,
+            "resolution_note": "Spam.",
+            "guest_identifier": null,
+            "resolved": true,
+            "trashed": true
+        },
+        {
+            "id": 5,
+            "reporter": {
+                "type": "UserTestModel",
+                "id": 3
+            },
+            "reported": {
+                "type": "PostTestModel",
+                "id": 2
+            },
+            "resolved_by": null,
+            "status": "pending",
+            "reason": "inappropriate",
+            "description": null,
+            "resolution_note": null,
+            "guest_identifier": null,
+            "resolved": false,
+            "trashed": false
+        }
+    ],
+    "events": [
+        {
+            "event": "ReportCreated",
+            "report": 1
+        },
+        {
+            "event": "ReportCreated",
+            "report": 2
+        },
+        {
+            "event": "ReportThresholdReached",
+            "subject": {
+                "type": "PostTestModel",
+                "id": 1
+            },
+            "count": 2,
+            "threshold": 2
+        },
+        {
+            "event": "ReportCreated",
+            "report": 3
+        },
+        {
+            "event": "ReportStatusChanged",
+            "report": 1,
+            "status_before": "pending",
+            "status_now": "in_review"
+        },
+        {
+            "event": "ReportStatusChanged",
+            "report": 1,
+            "status_before": "in_review",
+            "status_now": "resolved"
+        },
+        {
+            "event": "ReportResolved",
+            "report": 1
+        },
+        {
+            "event": "ReportStatusChanged",
+            "report": 2,
+            "status_before": "pending",
+            "status_now": "rejected"
+        },
+        {
+            "event": "ReportRejected",
+            "report": 2
+        },
+        {
+            "event": "ReportStatusChanged",
+            "report": 2,
+            "status_before": "rejected",
+            "status_now": "pending"
+        },
+        {
+            "event": "ReportStatusChanged",
+            "report": 1,
+            "status_before": "resolved",
+            "status_now": "closed"
+        },
+        {
+            "event": "ReportCreated",
+            "report": 4
+        },
+        {
+            "event": "ReportThresholdReached",
+            "subject": {
+                "type": "PostTestModel",
+                "id": 2
+            },
+            "count": 2,
+            "threshold": 2
+        },
+        {
+            "event": "ReportStatusChanged",
+            "report": 4,
+            "status_before": "pending",
+            "status_now": "resolved"
+        },
+        {
+            "event": "ReportResolved",
+            "report": 4
+        },
+        {
+            "event": "ReportCreated",
+            "report": 5
+        },
+        {
+            "event": "ReportThresholdReached",
+            "subject": {
+                "type": "PostTestModel",
+                "id": 2
+            },
+            "count": 2,
+            "threshold": 2
+        }
+    ],
+    "recount": [
+        {
+            "subject": {
+                "type": "PostTestModel",
+                "id": 2
+            },
+            "open_reports": 2
+        },
+        {
+            "subject": {
+                "type": "PostTestModel",
+                "id": 1
+            },
+            "open_reports": 1
+        }
+    ],
+    "pruned": 2,
+    "errors": {
+        "duplicate": "A report against this subject already exists [1].",
+        "invalid_transition": "Cannot transition report [3] from [pending] to [closed].",
+        "moderation_already_open": "Cannot open moderation for report [4]: it already has a pending moderation request.",
+        "moderator_required_without_actor": "Report [4] is under moderation: only one of its moderators can resolve or reject it.",
+        "moderator_required_raw_move": "Report [4] is under moderation: only one of its moderators can resolve or reject it.",
+        "not_a_moderator": "The actor [UserTestModel#4] is not a moderator of report [4], which is under moderation.",
+        "moderation_settled": "Cannot open moderation for report [4]: it is already settled [resolved].",
+        "missing_moderators": "Cannot open moderation for report [3] without any moderators.",
+        "unknown_reason": "Unknown report reason [angry]. Allowed reasons: [spam, abuse, harassment, inappropriate, misinformation, other].",
+        "unsaved_subject": "A report requires a saved subject.",
+        "unsaved_reporter": "A report requires a saved reporter.",
+        "missing_prune_window": "No prune window given and reports.prune_after_days is not configured."
+    }
+}
