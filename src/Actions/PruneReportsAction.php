@@ -16,6 +16,9 @@ use RoundlyConsulting\Reports\Support\ReportsConfig;
  */
 final class PruneReportsAction
 {
+    /** The earliest year MySQL stores in a date-time column. */
+    private const int EARLIEST_YEAR = 1000;
+
     /**
      * @param  int|null  $days  the age cutoff in days; `reports.prune_after_days` when null
      * @return int the number of reports pruned
@@ -30,9 +33,18 @@ final class PruneReportsAction
             throw MissingPruneWindowException::make();
         }
 
+        $now = Carbon::now();
+
+        // A window reaching before MySQL's earliest date: PostgreSQL and MySQL refuse to bind
+        // such a cutoff, and SQLite compares a negative year as older than every row. Nothing
+        // stored is older, so nothing is pruned.
+        if ($days >= (int) Carbon::create(self::EARLIEST_YEAR)->diffInDays($now, absolute: true)) {
+            return 0;
+        }
+
         $query = ReportModel::query()
             ->whereIn('status', $this->terminalStatuses())
-            ->where('created_at', '<', Carbon::now()->subDays($days));
+            ->where('created_at', '<', $now->copy()->subDays($days));
 
         return $force
             ? (int) $query->forceDelete()

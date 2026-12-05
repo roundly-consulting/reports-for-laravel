@@ -57,3 +57,13 @@ it('refuses a configured window that is not a whole number of days', function ()
 
     $this->action->execute();
 })->throws(InvalidConfigurationException::class, 'reports.prune_after_days');
+
+it('prunes nothing for a window reaching past what a database can store', function (): void {
+    $old = Report::factory()->resolved()->create(['created_at' => Carbon::now()->subDays(40)]);
+
+    // Thousands of years back: PostgreSQL and MySQL refuse to bind such a cutoff, and SQLite
+    // compares its `-6189-…` text as older than nothing. Nothing is older, so nothing goes.
+    expect($this->action->execute(3_000_000))->toBe(0)
+        ->and($this->action->execute(PHP_INT_MAX, force: true))->toBe(0)
+        ->and(Report::query()->pluck('id')->all())->toBe([$old->id]);
+});

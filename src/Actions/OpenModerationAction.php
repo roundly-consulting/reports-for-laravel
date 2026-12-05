@@ -11,6 +11,7 @@ use RoundlyConsulting\Approvals\Models\ApprovalRequest;
 use RoundlyConsulting\Reports\Exceptions\MissingModeratorsException;
 use RoundlyConsulting\Reports\Exceptions\ModerationNotAllowedException;
 use RoundlyConsulting\Reports\Models\Report;
+use RoundlyConsulting\Reports\Support\CommittedTransaction;
 
 /**
  * Opens an approvals request requiring the moderators to sign off on the report.
@@ -37,7 +38,8 @@ final readonly class OpenModerationAction
             throw MissingModeratorsException::forReport($report);
         }
 
-        return $report->getConnection()->transaction(function () use ($report, $moderators, $rule, $quorum): ApprovalRequest {
+        // A round listener failing after the commit is reported: the round is stored.
+        return CommittedTransaction::run($report->getConnection(), function () use ($report, $moderators, $rule, $quorum): ApprovalRequest {
             $status = $report->newQueryWithoutScopes()
                 ->whereKey($report->getKey())
                 ->lockForUpdate()
