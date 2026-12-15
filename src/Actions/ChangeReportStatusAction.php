@@ -31,7 +31,8 @@ final readonly class ChangeReportStatusAction
             throw ModeratorRequiredException::withoutActor($report);
         }
 
-        $this->transition->execute($report, $status);
+        // Checked again under the row lock: a request opened meanwhile still refuses the move.
+        $this->transition->execute($report, $status, unlessModerated: true);
 
         return $report;
     }

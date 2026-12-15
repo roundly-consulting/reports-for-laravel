@@ -10,6 +10,7 @@ use RoundlyConsulting\Reports\DataTransferObjects\ResolveReportData;
 use RoundlyConsulting\Reports\Enums\Status;
 use RoundlyConsulting\Reports\Events\ReportStatusChanged;
 use RoundlyConsulting\Reports\Exceptions\InvalidStatusTransitionException;
+use RoundlyConsulting\Reports\Exceptions\ModeratorRequiredException;
 use RoundlyConsulting\Reports\Models\Report;
 use RoundlyConsulting\Reports\Support\ReportsConfig;
 
@@ -33,16 +34,31 @@ use RoundlyConsulting\Reports\Support\ReportsConfig;
 final class TransitionReportAction
 {
     /**
+     * @param  bool  $unlessModerated  refuse a move into a terminal status while a moderation
+     *                                 request is open, checked under the row lock (everyone
+     *                                 but the approvals listener, which runs once it settled)
      * @return Status|null the status the report moved from; null when it already was
      *                     on `$to` — then nothing is written and no event fires
      *
      * @throws InvalidStatusTransitionException when `reports.strict_transitions` is on and
      *                                          the Status graph does not allow the move
+     * @throws ModeratorRequiredException when `$unlessModerated` and the report is under
+     *                                    moderation; nothing is written
      */
-    public function execute(Report $report, Status $to, ?ResolveReportData $decision = null): ?Status
+    public function execute(Report $report, Status $to, ?ResolveReportData $decision = null, bool $unlessModerated = false): ?Status
     {
-        $from = $report->getConnection()->transaction(function () use ($report, $to, $decision): ?Status {
+        $moderated = false;
+
+        $from = $report->getConnection()->transaction(function () use ($report, $to, $decision, $unlessModerated, &$moderated): ?Status {
             $this->syncWithLockedRow($report);
+
+            // OpenModerationAction writes its request under this lock: a request is either
+            // committed and seen here, or waits for this move and then finds a settled report.
+            if ($unlessModerated && $to->isTerminal() && $report->isUnderModeration()) {
+                $moderated = true;
+
+                return null;
+            }
 
             $from = $report->status;
 
@@ -66,6 +82,10 @@ final class TransitionReportAction
 
             return $from;
         });
+
+        if ($moderated) {
+            throw ModeratorRequiredException::withoutActor($report);
+        }
 
         if ($from instanceof Status) {
             event(new ReportStatusChanged(

@@ -9,6 +9,7 @@ All notable changes to `reports-for-laravel` are documented in this file. The fo
 ### Fixed
 
 - A listener failing after a moderation round was stored (approvals' `ApprovalRoundOpened`, which waits for the commit) is reported instead of thrown: `moderate()->open()` returns the round, so a retry no longer meets `ModerationNotAllowedException::alreadyOpen`.
+- `resolve()`, `reject()` and `changeStatus()` check for an open moderation request again under the report's row lock, so a request opened meanwhile still gets its moderators' sign-off instead of being left pending on a settled report.
 - Pruning with a window reaching before the year 1000 prunes nothing; it used to fail on PostgreSQL and MySQL and prune every terminal report on SQLite.
 
 ## 2.0.0 - 2026-11-07

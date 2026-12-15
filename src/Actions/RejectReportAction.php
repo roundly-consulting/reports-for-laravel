@@ -32,8 +32,15 @@ final readonly class RejectReportAction
         }
 
         // Checked against the stored status and written in one locked step: a refused
-        // move writes nothing, and a report already rejected is left as it is.
-        if ($this->transition->execute($report, Status::Rejected, $data) instanceof Status) {
+        // move writes nothing, and a report already rejected is left as it is. A moderation
+        // request opened since the check above still gets the decision.
+        try {
+            $moved = $this->transition->execute($report, Status::Rejected, $data, unlessModerated: true);
+        } catch (ModeratorRequiredException) {
+            return $this->decideThroughModeration($report, $data);
+        }
+
+        if ($moved instanceof Status) {
             event(new ReportRejected(report: $report));
         }
 
