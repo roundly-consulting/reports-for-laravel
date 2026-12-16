@@ -6,6 +6,8 @@ All notable changes to `reports-for-laravel` are documented in this file. The fo
 
 ## Unreleased
 
+## 2.0.1 - 2026-12-16
+
 ### Fixed
 
 - A listener failing after a moderation round was stored (approvals' `ApprovalRoundOpened`, which waits for the commit) is reported instead of thrown: `moderate()->open()` returns the round, so a retry no longer meets `ModerationNotAllowedException::alreadyOpen`.
